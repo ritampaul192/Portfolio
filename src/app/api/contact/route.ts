@@ -7,11 +7,11 @@ import { Message } from "@/models/Message";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const contactSchema = z.object({
-  name: z.string().min(2, "Name is too short").max(100),
-  email: z.string().email("Invalid email address"),
-  subject: z.string().min(2, "Subject is required").max(150),
-  message: z.string().min(10, "Message must be at least 10 characters").max(3000),
-  website: z.string().max(0).optional(), // Honeypot field: must remain empty
+  name: z.string().min(2, "Name must be at least 2 characters").max(100),
+  email: z.string().email("Please enter a valid email address"),
+  subject: z.string().min(2, "Subject must be at least 2 characters").max(150),
+  message: z.string().min(3, "Message must be at least 3 characters").max(3000),
+  website: z.string().max(0).optional(), // Honeypot
 });
 
 export async function POST(req: Request) {
@@ -20,8 +20,9 @@ export async function POST(req: Request) {
     const parsed = contactSchema.safeParse(body);
 
     if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message || "Invalid input fields";
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+        { error: firstIssue, details: parsed.error.flatten().fieldErrors },
         { status: 400 }
       );
     }
