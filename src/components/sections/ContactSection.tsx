@@ -9,7 +9,7 @@ export function ContactSection() {
     email: "",
     subject: "",
     message: "",
-    website: "", // Hidden honeypot field
+    website: "",
   });
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
@@ -46,21 +46,22 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative z-10 min-h-screen py-28 px-6 md:px-16 max-w-7xl mx-auto flex items-center"
+      className="relative z-10 min-h-screen py-28 px-6 max-w-7xl mx-auto flex flex-col items-center justify-center"
     >
-      <div className="w-full max-w-xl glass-panel rounded-3xl p-8 md:p-10">
-        <p className="font-mono text-xs tracking-[0.25em] uppercase text-accent">
-          04 // DIRECT UPLINK
-        </p>
-        <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight mt-2">
-          Initiate Collaboration
-        </h2>
-        <p className="text-sm text-zinc-400 mt-2">
-          Have an AI/ML system, full-stack build, or hackathon collaboration in mind? Send a message directly to my inbox and database.
-        </p>
+      <div className="w-full max-w-xl mx-auto glass-panel rounded-3xl p-8 md:p-10">
+        <div className="text-center">
+          <p className="font-mono text-xs tracking-[0.25em] uppercase text-accent">
+            04 // DIRECT UPLINK
+          </p>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight mt-2">
+            Initiate Collaboration
+          </h2>
+          <p className="text-sm text-zinc-400 mt-2">
+            Have an AI/ML system, full-stack build, or hackathon collaboration in mind? Send a message directly to my inbox.
+          </p>
+        </div>
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-          {/* Honeypot field invisible to human users */}
           <input
             type="text"
             name="website"

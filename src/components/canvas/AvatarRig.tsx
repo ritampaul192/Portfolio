@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF, useAnimations } from "@react-three/drei";
@@ -9,39 +9,31 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface AvatarRigProps {
-  modelUrl?: string;
-  inspectMode: boolean;
-}
-
-export function AvatarRig({
-  modelUrl = "/models/base-avatar.glb",
-  inspectMode,
-}: AvatarRigProps) {
+export function AvatarRig({ modelUrl = "/models/base-avatar.glb" }: { modelUrl?: string }) {
   const outerGroupRef = useRef<THREE.Group>(null);
   const modelGroupRef = useRef<THREE.Group>(null);
+  const [poseReady, setPoseReady] = useState(false);
 
   const headBoneRef = useRef<THREE.Bone | null>(null);
   const neckBoneRef = useRef<THREE.Bone | null>(null);
   const bodyMeshRef = useRef<THREE.SkinnedMesh | null>(null);
 
-  // Store rest rotations so cursor tracking offsets from the pose cleanly
   const headRestRot = useRef(new THREE.Euler());
   const neckRestRot = useRef(new THREE.Euler());
 
   const { scene, animations } = useGLTF(modelUrl);
-  const { actions } = useAnimations(animations, modelGroupRef);
+  const { actions, mixer } = useAnimations(animations, modelGroupRef);
 
-  // 1. Traverse scene dynamically (supports seamless base -> final GLB swap)
-  useEffect(() => {
+  // Start idle clip and evaluate frame 0 BEFORE first browser paint to prevent T-pose flash
+  useLayoutEffect(() => {
     const clipName = animations[0]?.name;
     const action = clipName ? actions[clipName] : null;
     if (action) {
-      action.reset().fadeIn(0.4).play();
+      action.reset().play();
+      mixer.update(0.016);
     }
 
     scene.traverse((child) => {
-      // Locate Head & Neck bones in standard Avaturn armature
       if ((child as THREE.Bone).isBone) {
         const bone = child as THREE.Bone;
         if (bone.name === "Head") {
@@ -58,7 +50,6 @@ export function AvatarRig({
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
-        // Capture facial morph targets for natural blinking
         if (
           mesh.name === "avaturn_body" &&
           (mesh as THREE.SkinnedMesh).morphTargetDictionary
@@ -66,7 +57,6 @@ export function AvatarRig({
           bodyMeshRef.current = mesh as THREE.SkinnedMesh;
         }
 
-        // Refine eyeglass lens reflections if present
         if (mesh.name === "avaturn_glasses_1") {
           const mat = mesh.material as THREE.MeshStandardMaterial;
           mat.transparent = true;
@@ -77,57 +67,42 @@ export function AvatarRig({
       }
     });
 
-    return () => {
-      action?.fadeOut(0.4);
-    };
-  }, [actions, animations, scene, modelUrl]);
+    setPoseReady(true);
 
-  // 2. GSAP ScrollTrigger Choreography (disabled while Inspect Mode is active)
+    return () => {
+      action?.stop();
+    };
+  }, [actions, animations, mixer, scene, modelUrl]);
+
+  // Smoothly fade out completely by 65% of #hero so below-the-fold cards stay crisp
   useEffect(() => {
     const group = outerGroupRef.current;
-    if (!group) return;
-
-    if (inspectMode) {
-      // Smoothly return avatar to center stage for 360° inspection
-      gsap.to(group.position, { x: 0, y: -1.35, z: 0, duration: 0.6, ease: "power2.out" });
-      gsap.to(group.rotation, { x: 0, y: 0, z: 0, duration: 0.6, ease: "power2.out" });
-      return;
-    }
+    const canvasWrapper = document.getElementById("spatial-canvas-wrapper");
+    if (!group || !canvasWrapper) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: "#portfolio-scroll-root",
+          trigger: "#hero",
           start: "top top",
-          end: "bottom bottom",
-          scrub: 1.1,
+          end: "65% top",
+          scrub: 0.5,
         },
       });
 
-      // Beat 1 -> Timeline section: Shift avatar right, slight 3/4 turn toward timeline cards
-      tl.to(group.position, { x: 0.68, y: -1.32, z: 0.15, ease: "power1.inOut" })
-        .to(group.rotation, { y: -0.35, ease: "power1.inOut" }, "<")
-
-        // Beat 2 -> Projects section: Shift avatar left, angled toward project showcase
-        .to(group.position, { x: -0.68, y: -1.32, z: 0.2, ease: "power1.inOut" })
-        .to(group.rotation, { y: 0.38, ease: "power1.inOut" }, "<")
-
-        // Beat 3 -> Contact section: Re-center slightly to the right for final CTA framing
-        .to(group.position, { x: 0.45, y: -1.35, z: 0.35, ease: "power1.inOut" })
-        .to(group.rotation, { y: -0.2, ease: "power1.inOut" }, "<");
+      tl.to(group.position, { y: -1.78, z: -0.35, ease: "power2.inOut" })
+        .to(canvasWrapper, { opacity: 0, ease: "power2.inOut" }, "<");
     });
 
     return () => ctx.revert();
-  }, [inspectMode]);
+  }, []);
 
-  // 3. Per-Frame Cursor Head/Neck Tracking + Natural Blinking
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     const dampSpeed = Math.min(delta * 6, 1);
 
-    // Cursor tracking on Neck & Head bones (yields smoothly in Inspect Mode)
-    const targetYaw = inspectMode ? 0 : THREE.MathUtils.clamp(state.pointer.x * 0.42, -0.45, 0.45);
-    const targetPitch = inspectMode ? 0 : THREE.MathUtils.clamp(-state.pointer.y * 0.26, -0.25, 0.28);
+    const targetYaw = THREE.MathUtils.clamp(state.pointer.x * 0.45, -0.48, 0.48);
+    const targetPitch = THREE.MathUtils.clamp(-state.pointer.y * 0.28, -0.26, 0.28);
 
     if (neckBoneRef.current) {
       neckBoneRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -155,7 +130,6 @@ export function AvatarRig({
       );
     }
 
-    // Subtle periodic eye blink (no lip-sync)
     const mesh = bodyMeshRef.current;
     if (mesh?.morphTargetDictionary && mesh.morphTargetInfluences) {
       const dict = mesh.morphTargetDictionary;
@@ -181,7 +155,7 @@ export function AvatarRig({
   });
 
   return (
-    <group ref={outerGroupRef} position={[0, -1.35, 0]}>
+    <group ref={outerGroupRef} position={[0, -1.62, 0]} visible={poseReady}>
       <group ref={modelGroupRef}>
         <primitive object={scene} />
       </group>

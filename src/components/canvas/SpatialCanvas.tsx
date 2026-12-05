@@ -1,21 +1,10 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useThree } from "@react-three/fiber";
-import {
-  OrbitControls,
-  Environment,
-  ContactShadows,
-  Html,
-  useProgress,
-} from "@react-three/drei";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import gsap from "gsap";
+import { Canvas } from "@react-three/fiber";
+import { Environment, Html, useProgress, Sparkles } from "@react-three/drei";
 import { AvatarRig } from "./AvatarRig";
-
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.32, 2.35);
-const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0.22, 0);
 
 function TelemetryLoader() {
   const { progress } = useProgress();
@@ -28,57 +17,33 @@ function TelemetryLoader() {
   );
 }
 
-function CameraController({ inspectMode }: { inspectMode: boolean }) {
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-  const { camera } = useThree();
+function VolumetricBacklight() {
+  const glowTexture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d")!;
+    const grad = ctx.createRadialGradient(256, 256, 15, 256, 256, 256);
+    grad.addColorStop(0, "rgba(139, 92, 246, 0.58)");
+    grad.addColorStop(0.45, "rgba(34, 211, 238, 0.24)");
+    grad.addColorStop(1, "rgba(6, 6, 9, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+    return new THREE.CanvasTexture(canvas);
+  }, []);
 
-  // Smoothly return camera to default hero framing when exiting Inspect Mode
-  useEffect(() => {
-    if (!inspectMode && controlsRef.current) {
-      gsap.to(camera.position, {
-        x: DEFAULT_CAM_POS.x,
-        y: DEFAULT_CAM_POS.y,
-        z: DEFAULT_CAM_POS.z,
-        duration: 0.75,
-        ease: "power3.out",
-      });
-      gsap.to(controlsRef.current.target, {
-        x: DEFAULT_CAM_TARGET.x,
-        y: DEFAULT_CAM_TARGET.y,
-        z: DEFAULT_CAM_TARGET.z,
-        duration: 0.75,
-        ease: "power3.out",
-        onUpdate: () => controlsRef.current?.update(),
-      });
-    }
-  }, [inspectMode, camera]);
+  if (!glowTexture) return null;
 
   return (
-    <OrbitControls
-      ref={controlsRef}
-      enabled={inspectMode}
-      target={[DEFAULT_CAM_TARGET.x, DEFAULT_CAM_TARGET.y, DEFAULT_CAM_TARGET.z]}
-      enablePan={false}
-      enableZoom={true}
-      minDistance={1.15}
-      maxDistance={3.4}
-      minPolarAngle={Math.PI / 3.4}
-      maxPolarAngle={Math.PI / 1.85}
-      enableDamping
-      dampingFactor={0.05}
-    />
+    <mesh position={[0, 0.08, -0.65]}>
+      <planeGeometry args={[2.1, 2.1]} />
+      <meshBasicMaterial map={glowTexture} transparent depthWrite={false} />
+    </mesh>
   );
 }
 
-interface SpatialCanvasProps {
-  modelUrl?: string;
-  inspectMode: boolean;
-}
-
-export function SpatialCanvas({
-  modelUrl = "/models/base-avatar.glb",
-  inspectMode,
-}: SpatialCanvasProps) {
+export function SpatialCanvas({ modelUrl = "/models/base-avatar.glb" }: { modelUrl?: string }) {
   const [eventSource, setEventSource] = useState<HTMLElement | undefined>(undefined);
 
   useEffect(() => {
@@ -86,73 +51,59 @@ export function SpatialCanvas({
   }, []);
 
   return (
-    <div
-      className={`fixed inset-0 z-0 transition-opacity duration-500 ${
-        inspectMode ? "pointer-events-auto cursor-grab active:cursor-grabbing" : "pointer-events-none"
-      }`}
-    >
+    <div id="spatial-canvas-wrapper" className="fixed inset-0 z-0 pointer-events-none">
       {eventSource && (
         <Canvas
           shadows
           dpr={[1, 2]}
           eventSource={eventSource}
           gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
-          camera={{
-            position: [DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z],
-            fov: 34,
-          }}
+          // Keeps lookAt centered at [0,0,0] so the full head sits below the top navbar
+          camera={{ position: [0, 0.02, 1.48], fov: 30 }}
         >
-          {/* Studio Three-Point Lighting Rig */}
-          {/* 1. Soft Ambient Base */}
-          <ambientLight intensity={0.35} />
+          <ambientLight intensity={0.38} />
 
-          {/* 2. Warm Key Light (sculpts facial contours & blue suit fabric) */}
           <directionalLight
-            position={[2.4, 3.8, 3.2]}
-            intensity={1.75}
+            position={[2.2, 3.6, 3.0]}
+            intensity={1.8}
             color="#fff7ed"
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.0001}
           />
 
-          {/* 3. Cool Fill Light (softens shadows on opposite side) */}
-          <directionalLight position={[-2.8, 1.5, 2.0]} intensity={0.65} color="#cbd5e1" />
+          <directionalLight position={[-2.5, 1.4, 2.0]} intensity={0.68} color="#cbd5e1" />
 
-          {/* 4. High-Contrast Electric Cyan Rim Light (separates silhouette from #09090B) */}
           <spotLight
-            position={[-2.2, 3.2, -2.4]}
-            intensity={3.2}
+            position={[-2.1, 3.0, -2.2]}
+            intensity={3.5}
+            angle={0.55}
+            penumbra={1}
+            color="#8b5cf6"
+          />
+
+          <spotLight
+            position={[2.1, 2.8, -2.2]}
+            intensity={3.0}
             angle={0.55}
             penumbra={1}
             color="#22d3ee"
           />
 
-          {/* Subtle secondary violet rim accent from opposite rear angle */}
-          <spotLight
-            position={[2.4, 2.6, -2.5]}
-            intensity={1.5}
-            angle={0.5}
-            penumbra={1}
-            color="#8b5cf6"
-          />
-
-          {/* HDRI Reflections for Eyeglass Lenses & Suit Speculars */}
           <Environment preset="city" environmentIntensity={0.55} />
 
           <Suspense fallback={<TelemetryLoader />}>
-            <AvatarRig modelUrl={modelUrl} inspectMode={inspectMode} />
-            <ContactShadows
-              position={[0, -1.35, 0]}
-              opacity={0.6}
-              scale={5.5}
-              blur={2.5}
-              far={2.8}
-              color="#000000"
+            <VolumetricBacklight />
+            <Sparkles
+              count={36}
+              scale={[3.2, 2.2, 2.2]}
+              size={1.25}
+              speed={0.3}
+              opacity={0.4}
+              color="#a78bfa"
             />
+            <AvatarRig modelUrl={modelUrl} />
           </Suspense>
-
-          <CameraController inspectMode={inspectMode} />
         </Canvas>
       )}
     </div>

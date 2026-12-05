@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,7 +23,6 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Animate the vertical spine progress line
       if (lineRef.current) {
         gsap.fromTo(
           lineRef.current,
@@ -41,19 +41,19 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
         );
       }
 
-      // Stagger-reveal each timeline milestone card
-      gsap.utils.toArray<HTMLElement>(".timeline-card").forEach((card) => {
+      gsap.utils.toArray<HTMLElement>(".timeline-card").forEach((card, i) => {
+        const fromX = i % 2 === 0 ? -36 : 36;
         gsap.fromTo(
           card,
-          { opacity: 0, x: -30 },
+          { opacity: 0, x: fromX },
           {
             opacity: 1,
             x: 0,
-            duration: 0.7,
+            duration: 0.75,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
-              start: "top 82%",
+              start: "top 84%",
               toggleActions: "play none none reverse",
             },
           }
@@ -68,69 +68,85 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
     <section
       id="timeline"
       ref={sectionRef}
-      className="relative z-10 min-h-screen py-28 px-6 md:px-16 max-w-7xl mx-auto"
+      className="relative z-10 min-h-screen py-28 px-6 md:px-14 max-w-6xl mx-auto"
     >
-      {/* Left-aligned container so the 3D Avatar occupies the right viewport cleanly */}
-      <div className="max-w-xl">
+      {/* Centered Header */}
+      <div className="text-center max-w-2xl mx-auto">
         <p className="font-mono text-xs tracking-[0.25em] uppercase text-accent">
           02 // CHRONOLOGY & TELEMETRY
         </p>
-        <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mt-2">
+        <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mt-2 bg-gradient-to-r from-cyan-300 via-white to-violet-400 bg-clip-text text-transparent">
           Engineering Timeline
         </h2>
         <p className="text-zinc-400 text-sm mt-3 leading-relaxed">
           From core AI/ML foundations to national hackathon finalists and autonomous edge systems.
         </p>
+      </div>
 
-        {/* Timeline Spine + Milestone Cards */}
-        <div className="relative mt-12 pl-8">
-          {/* Background Track Line */}
-          <div className="absolute left-[7px] top-2 bottom-2 w-[2px] bg-white/10" />
-          {/* Animated Electric Cyan Progress Line */}
-          <div
-            ref={lineRef}
-            className="absolute left-[7px] top-2 bottom-2 w-[2px] bg-accent shadow-[0_0_12px_var(--accent-primary)]"
-          />
+      {/* Centered Spine with Alternating Left/Right Milestone Cards */}
+      <div className="relative mt-16">
+        {/* Background Center Track (Left-aligned on mobile, center-aligned on desktop) */}
+        <div className="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 w-[2px] bg-white/10" />
+        {/* Animated Electric Cyan Progress Line */}
+        <div
+          ref={lineRef}
+          className="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 w-[2px] bg-accent shadow-[0_0_12px_var(--accent-primary)]"
+        />
 
-          <div className="space-y-8">
-            {items.map((item) => (
-              <div key={item._id} className="timeline-card relative">
-                {/* Glowing Node Dot */}
-                <span className="absolute -left-[31px] top-6 h-3.5 w-3.5 rounded-full bg-obsidian border-2 border-accent shadow-[0_0_10px_var(--accent-primary)]" />
+        <div className="space-y-10">
+          {items.map((item, idx) => {
+            const isLeft = idx % 2 === 0;
 
-                <div className="glass-panel rounded-2xl p-6 transition hover:border-accent/40">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-widest uppercase text-accent">
-                      {item.year} // {item.phase}
-                    </span>
-                    {item.organization && (
-                      <span className="font-mono text-[11px] text-zinc-400">
-                        {item.organization}
+            return (
+              <div
+                key={item._id}
+                className={`timeline-card relative flex items-center ${
+                  isLeft ? "md:justify-start" : "md:justify-end"
+                }`}
+              >
+                {/* Glowing Node Dot on Spine */}
+                <span className="absolute left-[10px] md:left-1/2 md:-translate-x-1/2 top-7 h-3.5 w-3.5 rounded-full bg-obsidian border-2 border-accent shadow-[0_0_12px_var(--accent-primary)] z-10" />
+
+                {/* Card Container (Half width on desktop, full width offset on mobile) */}
+                <div
+                  className={`w-full pl-12 md:pl-0 md:w-[calc(50%-2.25rem)] ${
+                    isLeft ? "md:pr-0" : "md:pl-0"
+                  }`}
+                >
+                  <SpotlightCard className="p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs tracking-widest uppercase text-accent">
+                        {item.year} // {item.phase}
                       </span>
-                    )}
-                  </div>
+                      {item.organization && (
+                        <span className="font-mono text-[11px] text-zinc-400">
+                          {item.organization}
+                        </span>
+                      )}
+                    </div>
 
-                  <h3 className="font-heading text-xl font-semibold text-white mt-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-zinc-300/90 mt-2 leading-relaxed">
-                    {item.description}
-                  </p>
+                    <h3 className="font-heading text-xl font-semibold text-white mt-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-zinc-300/90 mt-2 leading-relaxed">
+                      {item.description}
+                    </p>
 
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[11px] px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-zinc-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="font-mono text-[11px] px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-zinc-300"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </SpotlightCard>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>
