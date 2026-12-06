@@ -10,6 +10,9 @@ const cspHeader = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' ws: wss: blob: data: https:",
   "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
 ].join("; ");
 
 const nextConfig: NextConfig = {
@@ -18,6 +21,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
           {
             key: "Access-Control-Allow-Origin",
             value: "https://portfolio-gules-eta-rt75b3pwhf.vercel.app",
