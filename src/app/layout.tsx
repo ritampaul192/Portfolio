@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -7,9 +7,9 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-sans",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -17,18 +17,39 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+const SITE_TITLE = "Ritam Paul Portfolio";
+const SITE_DESCRIPTION =
+  "Portfolio of Ritam Paul — B.Tech CSE (AI & ML) undergraduate and 2x National Hackathon Finalist building transformer NLP pipelines, predictive decision-support systems, and full-stack web applications.";
+
 export const metadata: Metadata = {
-  title: "Ritam Paul | AI/ML & Full-Stack Spatial Portfolio",
-  description: "Interactive 3D portfolio featuring AI/ML engineering, spatial web interfaces, and hackathon builds.",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  other: {
+    "strix-verification": "strix-verify-be08e4ebbd647aeaf33ac1695d4bb696",
+  },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark scroll-smooth`}
     >
-      <body className="bg-obsidian text-zinc-100 font-body antialiased selection:bg-accent/30 selection:text-accent">
+      <body className="bg-[#060609] text-zinc-100 font-sans antialiased selection:bg-accent/30 selection:text-white">
         {children}
       </body>
     </html>
