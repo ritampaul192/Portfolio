@@ -45,21 +45,42 @@ function VolumetricBacklight() {
 
 export function SpatialCanvas({ modelUrl = "/models/base-avatar.glb" }: { modelUrl?: string }) {
   const [eventSource, setEventSource] = useState<HTMLElement | undefined>(undefined);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setEventSource(document.body);
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
   return (
-    <div id="spatial-canvas-wrapper" className="fixed inset-0 z-0 pointer-events-none">
+    <div
+      id="spatial-canvas-wrapper"
+      style={
+        isMobile
+          ? {
+              maskImage: "linear-gradient(to bottom, black 62%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, black 62%, transparent 100%)",
+            }
+          : undefined
+      }
+      className={
+        isMobile
+          ? "relative w-full h-[350px] pt-16 z-0 overflow-hidden pointer-events-none select-none"
+          : "fixed inset-0 z-0 pointer-events-none select-none"
+      }
+    >
       {eventSource && (
         <Canvas
           shadows
           dpr={[1, 2]}
           eventSource={eventSource}
+          className="touch-pan-y"
           gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
-          // Keeps lookAt centered at [0,0,0] so the full head sits below the top navbar
-          camera={{ position: [0, 0.02, 1.48], fov: 30 }}
+          camera={{ position: [0, 0.02, isMobile ? 1.42 : 1.48], fov: 30 }}
         >
           <ambientLight intensity={0.38} />
 
@@ -74,17 +95,18 @@ export function SpatialCanvas({ modelUrl = "/models/base-avatar.glb" }: { modelU
 
           <directionalLight position={[-2.5, 1.4, 2.0]} intensity={0.68} color="#cbd5e1" />
 
+          {/* Dual Violet & Cyan Shoulder Rim Lights for Silhouette Separation */}
           <spotLight
-            position={[-2.1, 3.0, -2.2]}
-            intensity={3.5}
+            position={[-2.1, 2.6, -2.1]}
+            intensity={4.2}
             angle={0.55}
             penumbra={1}
             color="#8b5cf6"
           />
 
           <spotLight
-            position={[2.1, 2.8, -2.2]}
-            intensity={3.0}
+            position={[2.1, 2.4, -2.1]}
+            intensity={3.8}
             angle={0.55}
             penumbra={1}
             color="#22d3ee"

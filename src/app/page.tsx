@@ -2,7 +2,17 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, Mail, Terminal, BrainCircuit, Layers, ArrowUp, MapPin } from "lucide-react";
+import {
+  FileText,
+  Mail,
+  Terminal,
+  BrainCircuit,
+  Layers,
+  ArrowUp,
+  MapPin,
+  Check,
+  Copy,
+} from "lucide-react";
 import gsap from "gsap";
 import { TimelineSection, TimelineItem } from "@/components/sections/TimelineSection";
 import { ProjectsSection, ProjectItem } from "@/components/sections/ProjectsSection";
@@ -50,12 +60,21 @@ export default function PortfolioPage() {
     linkedinUrl: "https://www.linkedin.com/in/ritam-paul-ai/",
   });
   const [roleIndex, setRoleIndex] = useState(0);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Slow typewriter animation repeating every 14 seconds
   const [typedGreeting, setTypedGreeting] = useState("");
   const [typedFirst, setTypedFirst] = useState("");
   const [typedLast, setTypedLast] = useState("");
   const [typingStage, setTypingStage] = useState<"greeting" | "first" | "last" | "done">("greeting");
+
+  const handleEmailClick = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(settings.email).catch(() => {});
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2600);
+    }
+  };
 
   useEffect(() => {
     const greetingText = "Hello! I'm";
@@ -152,11 +171,27 @@ export default function PortfolioPage() {
 
   return (
     <main id="portfolio-scroll-root" className="relative min-h-screen text-zinc-100">
-      <SpatialCanvas modelUrl="/models/base-avatar.glb" />
+      {/* One-Click Email Copy Toast */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 ${
+          copiedEmail
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 translate-y-3 pointer-events-none"
+        }`}
+      >
+        <div className="glass-panel border border-accent/40 border-t-white/25 rounded-full px-4 py-2 flex items-center gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)]">
+          <Check className="w-3.5 h-3.5 text-accent" />
+          <span className="font-mono text-xs text-zinc-100">
+            Copied <span className="text-accent">{settings.email}</span> to clipboard
+          </span>
+        </div>
+      </div>
 
       {/* Top Glassmorphic Header */}
       <header className="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl">
-        <nav className="glass-panel rounded-full px-6 py-3 flex items-center justify-between gap-4">
+        <nav className="glass-panel border-t-white/20 rounded-full px-6 py-3 flex items-center justify-between gap-4">
           <a
             href="#hero"
             className="flex items-center gap-2 font-heading font-bold tracking-tight text-white shrink-0"
@@ -168,10 +203,13 @@ export default function PortfolioPage() {
           <div className="hidden md:flex items-center gap-7 font-mono text-xs tracking-wider uppercase text-zinc-300">
             <a
               href={`mailto:${settings.email}`}
-              className="hidden lg:inline-flex items-center gap-1.5 text-zinc-400 hover:text-accent transition lowercase"
+              onClick={handleEmailClick}
+              title="Click to copy & open mail client"
+              className="hidden lg:inline-flex items-center gap-1.5 text-zinc-300 hover:text-accent transition lowercase group"
             >
               <Mail className="w-3.5 h-3.5 text-accent" />
-              {settings.email}
+              <span>{settings.email}</span>
+              <Copy className="w-3 h-3 opacity-0 group-hover:opacity-80 transition-opacity text-zinc-400" />
             </a>
             <span className="hidden lg:inline text-white/15">|</span>
             <a href="#timeline" className="hover:text-accent transition">
@@ -203,22 +241,25 @@ export default function PortfolioPage() {
         </nav>
       </header>
 
+      {/* 3D Spatial Canvas: Bounded Upper Stage on Mobile (<768px), Full Viewport on Desktop */}
+      <SpatialCanvas modelUrl="/models/base-avatar.glb" />
+
       {/* Symmetric Split-Typography Hero */}
       <section
         id="hero"
         ref={heroRef}
-        className="relative z-10 min-h-screen max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-between pt-28 pb-12 pointer-events-none"
+        className="relative z-10 md:min-h-screen max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-between pt-2 md:pt-28 pb-12 pointer-events-none"
       >
         <div className="my-auto grid grid-cols-1 md:grid-cols-12 items-center gap-6">
           {/* Left Column: Typewriter Greeting & Name */}
-          <div className="md:col-span-4 pointer-events-auto text-left min-h-[168px]">
+          <div className="md:col-span-4 pointer-events-auto text-left min-h-[148px] md:min-h-[168px]">
             <p className="font-mono text-sm md:text-base tracking-wide text-violet-300 min-h-[24px]">
               {typedGreeting}
               {typingStage === "greeting" && (
                 <span className="inline-block w-[2px] h-4 ml-1 bg-accent animate-pulse align-middle" />
               )}
             </p>
-            <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight uppercase leading-[1.02] mt-2 text-white">
+            <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight uppercase leading-[1.02] mt-2 text-white drop-shadow-[0_2px_16px_rgba(6,6,9,0.75)]">
               <span className="block min-h-[1.02em]">
                 {typedFirst}
                 {typingStage === "first" && (
@@ -238,7 +279,7 @@ export default function PortfolioPage() {
           <div className="hidden md:block md:col-span-4 h-72" />
 
           {/* Right Column: Kinetic Role Switcher */}
-          <div className="md:col-span-4 pointer-events-auto md:text-right flex flex-col md:items-end mt-52 md:mt-0">
+          <div className="md:col-span-4 pointer-events-auto md:text-right flex flex-col md:items-end mt-2 md:mt-0">
             <p className="hero-stagger-right font-mono text-sm md:text-base tracking-wide text-violet-300">
               An
             </p>
@@ -248,7 +289,7 @@ export default function PortfolioPage() {
               </p>
               <p
                 key={roleIndex}
-                className="font-heading text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight uppercase text-white -mt-1"
+                className="font-heading text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight uppercase text-white -mt-1 drop-shadow-[0_2px_16px_rgba(6,6,9,0.75)]"
               >
                 {ROLES[roleIndex]}
               </p>
@@ -257,7 +298,7 @@ export default function PortfolioPage() {
         </div>
 
         {/* Bottom Bar: Left Social Rail & Right Resume Button */}
-        <div className="flex items-end justify-between">
+        <div className="flex items-end justify-between mt-8 md:mt-0">
           <div className="hidden sm:flex flex-col gap-4 pointer-events-auto">
             {socials.map(({ Icon, href, label }) => (
               <a
@@ -278,7 +319,7 @@ export default function PortfolioPage() {
               href={settings.resumeUrl}
               target="_blank"
               rel="noreferrer"
-              className="pointer-events-auto ml-auto inline-flex items-center gap-2 font-mono text-xs tracking-[0.25em] uppercase text-zinc-200 hover:text-accent transition glass-panel px-5 py-3 rounded-full border border-accent/30"
+              className="pointer-events-auto ml-auto inline-flex items-center gap-2 font-mono text-xs tracking-[0.25em] uppercase text-zinc-200 hover:text-accent transition glass-panel border-t-white/20 px-5 py-3 rounded-full border border-accent/30 hover:-translate-y-0.5"
             >
               <span>RESUME</span>
               <FileText className="w-4 h-4 text-accent" />
@@ -308,7 +349,7 @@ export default function PortfolioPage() {
               <h3 className="font-heading text-xl font-semibold text-white mt-2.5">
                 Transformer Pipelines &amp; Predictive Modeling
               </h3>
-              <p className="text-sm text-zinc-300/90 mt-2.5 leading-relaxed">
+              <p className="font-sans text-sm text-zinc-300 mt-2.5 leading-[1.65]">
                 Prototyping semantic-similarity search engines, zero-shot NLP classifiers (Hugging Face, Sentence Transformers, XLM-RoBERTa), and spatiotemporal trajectory forecasting models that turn raw data into actionable workflows.
               </p>
             </div>
@@ -340,7 +381,7 @@ export default function PortfolioPage() {
               <h3 className="font-heading text-xl font-semibold text-white mt-2.5">
                 Production Web Platforms &amp; ML Model Integration
               </h3>
-              <p className="text-sm text-zinc-300/90 mt-2.5 leading-relaxed">
+              <p className="font-sans text-sm text-zinc-300 mt-2.5 leading-[1.65]">
                 Designing responsive frontends, RESTful inference APIs, and role-based database architectures with React.js, Next.js App Router, Node.js, FastAPI, MongoDB Atlas, and interactive 3D/GIS map layers.
               </p>
             </div>
@@ -386,10 +427,10 @@ export default function PortfolioPage() {
                 <Terminal className="w-4 h-4 text-accent" />
                 <span>RITAM.PAUL</span>
               </a>
-              <p className="text-sm text-zinc-400 leading-relaxed max-w-sm">
+              <p className="font-sans text-sm text-zinc-300 leading-[1.65] max-w-sm">
                 B.Tech CSE (AI &amp; ML) undergraduate and 2x National Hackathon Finalist building applied NLP systems, predictive models, and full-stack web applications.
               </p>
-              <p className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-500 pt-1">
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400 pt-1">
                 <MapPin className="w-3.5 h-3.5 text-accent" />
                 Kolkata, West Bengal, India
               </p>
@@ -399,7 +440,7 @@ export default function PortfolioPage() {
               <p className="font-mono text-xs tracking-[0.2em] uppercase text-zinc-300">
                 Navigation
               </p>
-              <ul className="space-y-2 text-sm text-zinc-400">
+              <ul className="space-y-2 text-sm text-zinc-300">
                 <li>
                   <a href="#hero" className="hover:text-accent transition">
                     Overview
@@ -429,10 +470,13 @@ export default function PortfolioPage() {
               </p>
               <a
                 href={`mailto:${settings.email}`}
-                className="inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-accent transition"
+                onClick={handleEmailClick}
+                title="Click to copy & open mail client"
+                className="inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-accent transition group"
               >
                 <Mail className="w-4 h-4 text-accent" />
-                {settings.email}
+                <span>{settings.email}</span>
+                <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 text-zinc-400 group-hover:text-accent transition" />
               </a>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
@@ -468,11 +512,11 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
             <p>© 2026 Ritam Paul. All rights reserved.</p>
             <a
               href="#hero"
-              className="inline-flex items-center gap-1.5 font-mono text-zinc-400 hover:text-accent transition"
+              className="inline-flex items-center gap-1.5 font-mono text-zinc-300 hover:text-accent transition"
             >
               <span>Back to top</span>
               <ArrowUp className="w-3.5 h-3.5" />

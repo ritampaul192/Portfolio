@@ -78,7 +78,7 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
         <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mt-2 bg-gradient-to-r from-cyan-300 via-white to-violet-400 bg-clip-text text-transparent">
           Engineering Timeline
         </h2>
-        <p className="text-zinc-400 text-sm mt-3 leading-relaxed">
+        <p className="font-sans text-zinc-300 text-sm mt-3 leading-[1.65]">
           From core AI/ML foundations to national hackathon finalists and autonomous edge systems.
         </p>
       </div>
@@ -128,7 +128,7 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
                     <h3 className="font-heading text-xl font-semibold text-white mt-2">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-zinc-300/90 mt-2 leading-relaxed">
+                    <p className="font-sans text-sm text-zinc-300 mt-2.5 leading-[1.65]">
                       {item.description}
                     </p>
 

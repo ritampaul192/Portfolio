@@ -60,7 +60,7 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
         <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mt-2 bg-gradient-to-r from-violet-400 via-white to-cyan-300 bg-clip-text text-transparent">
           My Projects
         </h2>
-        <p className="text-zinc-400 text-sm mt-3">
+        <p className="font-sans text-zinc-300 text-sm mt-3 leading-[1.65]">
           Full-stack platforms, edge telemetry pipelines, and machine learning architectures.
         </p>
       </div>
@@ -129,7 +129,7 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
                     )}
                   </h3>
 
-                  <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed line-clamp-4 flex-1">
+                  <p className="font-sans text-sm text-zinc-300 mt-2.5 leading-[1.65] line-clamp-4 flex-1">
                     {project.description}
                   </p>
 
