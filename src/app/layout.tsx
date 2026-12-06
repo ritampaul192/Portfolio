@@ -17,16 +17,23 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+const SITE_URL = "https://portfolio-gules-eta-rt75b3pwhf.vercel.app";
 const SITE_TITLE = "Ritam Paul Portfolio";
 const SITE_DESCRIPTION =
   "Portfolio of Ritam Paul — B.Tech CSE (AI & ML) undergraduate and 2x National Hackathon Finalist building transformer NLP pipelines, predictive decision-support systems, and full-stack web applications.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Ritam Paul Portfolio",
     type: "website",
   },
   twitter: {
@@ -39,6 +46,29 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Ritam Paul",
+  url: SITE_URL,
+  email: "mailto:ritamp192@gmail.com",
+  jobTitle: "AI & Full-Stack Software Engineer",
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Techno Main Salt Lake",
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Kolkata",
+    addressRegion: "West Bengal",
+    addressCountry: "IN",
+  },
+  sameAs: [
+    "https://github.com/ritampaul192",
+    "https://www.linkedin.com/in/ritam-paul-ai/",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -49,6 +79,12 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark scroll-smooth`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="bg-[#060609] text-zinc-100 font-sans antialiased selection:bg-accent/30 selection:text-white">
         {children}
       </body>

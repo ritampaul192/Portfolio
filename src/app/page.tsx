@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { FileText, Mail, Terminal, BrainCircuit, Layers, ArrowUp, MapPin } from "lucide-react";
 import gsap from "gsap";
-import { SpatialCanvas } from "@/components/canvas/SpatialCanvas";
 import { TimelineSection, TimelineItem } from "@/components/sections/TimelineSection";
 import { ProjectsSection, ProjectItem } from "@/components/sections/ProjectsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+
+const SpatialCanvas = dynamic(
+  () => import("@/components/canvas/SpatialCanvas").then((mod) => mod.SpatialCanvas),
+  { ssr: false }
+);
 
 interface SiteSettingsData {
   email: string;
@@ -282,7 +287,7 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      {/* Core Engineering Pillars (Aligned directly with AI/ML & Full-Stack SWE Resumes) */}
+      {/* Core Engineering Pillars */}
       <section className="relative z-10 max-w-6xl mx-auto px-6 md:px-14 pt-8 pb-10">
         <div className="mb-8 text-center md:text-left">
           <p className="font-mono text-xs tracking-[0.25em] uppercase text-accent">
@@ -373,7 +378,6 @@ export default function PortfolioPage() {
       <footer className="relative z-10 border-t border-white/10 bg-[#050609]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 md:px-14 py-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-            {/* Brand & Bio Column */}
             <div className="md:col-span-5 space-y-3">
               <a
                 href="#hero"
@@ -391,7 +395,6 @@ export default function PortfolioPage() {
               </p>
             </div>
 
-            {/* Quick Navigation Column */}
             <div className="md:col-span-3 space-y-2.5">
               <p className="font-mono text-xs tracking-[0.2em] uppercase text-zinc-300">
                 Navigation
@@ -420,7 +423,6 @@ export default function PortfolioPage() {
               </ul>
             </div>
 
-            {/* Connect & Credentials Column */}
             <div className="md:col-span-4 space-y-3">
               <p className="font-mono text-xs tracking-[0.2em] uppercase text-zinc-300">
                 Connect &amp; Credentials
@@ -466,7 +468,6 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          {/* Bottom Copyright & Back to Top Bar */}
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <p>© 2026 Ritam Paul. All rights reserved.</p>
             <a
